@@ -11,7 +11,7 @@
     />
     <%- include('_fouc-prevention') %>
   </head>
-  <body id="app" class="welcome-tools <%= locals.bodyClass ?? '' %>">
+  <body id="app" class="welcome-tools onboarding-page <%= locals.bodyClass ?? '' %>">
     <div class="drag-bar"></div>
     <main>
       <% if (locals.dev) { %>
@@ -25,19 +25,25 @@
         <a href="?dev=1&os=linux">linux</a>
       </nav>
       <% } %>
-      <div class="container mh100vh flex-center">
-        <div class="section reveal">
+      <div class="container onboarding-container flex-center">
+        <div class="onboarding-lockup reveal">
+          <img
+            class="logo"
+            src="/images/logo-horizontal.svg"
+            alt="PhotoStructure"
+          />
+        </div>
+        <div class="section onboarding-card reveal">
           <form action="/welcome/tools" method="post" id="tools-form">
-            <div class="hero center mt4em">
-              <img
-                class="logo"
-                src="/images/logo-horizontal.svg"
-                alt="PhotoStructure"
-              />
-            </div>
+            <% if (locals.ownerCsrfToken != null) { %>
+            <input
+              type="hidden"
+              name="_csrf"
+              value="<%= locals.ownerCsrfToken %>"
+            />
+            <% } %>
 
             <h2>
-              <i class="emj tools"></i>
               <%# An imperative heading only when something is actually missing:
               over "your tools are current" it contradicts the copy right below
               it. %> <% if (locals.toolsCurrent) { %> Photo and video tools <% }
@@ -186,6 +192,10 @@
         </div>
       </div>
     </main>
+    <%# After main: macOS Electron's `.drag-bar + main` needs the two adjacent,
+    and window-drag regions may resolve in document order, so this no-drag
+    corner must come after the drag bar. %>
+    <div class="corner-account no-drag"><%- include('_account-menu') %></div>
     <script nonce="<%= locals.nonce %>">
       (function () {
         var form = document.getElementById("tools-form");

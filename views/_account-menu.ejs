@@ -1,0 +1,23 @@
+<%# The account menu: src/fe/components/AccountMenu.vue, the SPA header's
+user icon that opens a DropDown.vue menu naming the signed-in email, with Sign
+out. src/fe/account-menu.ts mounts it here, at the right of the header or in the
+top right corner of a page with no header (C1-19), so server-rendered pages
+look and work like the app. Without a session (no sign-in) nobody is signed in,
+so there is no menu. %>
+<% if (locals.ownerCsrfToken != null) { %>
+<span
+  id="account-menu"
+  data-owner-csrf-token="<%= locals.ownerCsrfToken %>"
+  data-owner-email="<%= locals.ownerEmail %>"
+></span>
+<link
+  rel="stylesheet"
+  href="/app/account-menu.css<%= locals.cacheBuster ? '?_=' + locals.cacheBuster : '' %>"
+  nonce="<%= locals.nonce %>"
+/>
+<script
+  type="module"
+  src="/app/account-menu.js"
+  nonce="<%= locals.nonce %>"
+></script>
+<% } %>

@@ -1,0 +1,150 @@
+<%# The library folder choice on settings.ejs's library page, which Desktop's
+first launch shows too, in its main window. %> <%# The greeting and what
+choosing does come first, then the details box, collapsed; the sentence labels
+the radio group below for screen readers (FE-22). It's the choice only while
+nothing overrides the library folder. %> <% if (locals.override == null) { %>
+<p class="library-dir-choice-welcome">
+  <strong>Welcome to PhotoStructure!</strong>
+</p>
+<p id="library-dir-choice-label" class="library-dir-choice-label">
+  Choose your PhotoStructure library: open an existing one, or pick a folder to
+  start a new one.
+</p>
+<% } %>
+<details>
+  <summary
+    class="more-details"
+    title="Click to toggle details"
+    data-more="What's in a PhotoStructure library?"
+  >
+    <span class="visually-hidden">Toggle library information</span>
+  </summary>
+  <p>
+    Your
+    <a
+      href="https://photostructure.com/guide/library/"
+      target="_blank"
+      rel="noopener"
+      >library</a
+    >
+    holds
+  </p>
+  <ul>
+    <li>a metadata database of your photos and videos,</li>
+    <li>web-safe previews of your images and videos,</li>
+    <li>
+      and, if you enable <a href="#auto-organize">automatic organization</a>, a
+      copy of all your original photos and videos.
+    </li>
+  </ul>
+  <p>A couple more things to note:</p>
+  <ul>
+    <li>
+      This folder must have
+      <a
+        href="https://photostructure.com/getting-started/how-much-disk-space-do-i-need-for-my-photostructure-library/"
+        target="_blank"
+        rel="noopener"
+        >lots of free space</a
+      >.
+    </li>
+    <li>This can be an existing directory, with existing photos and videos.</li>
+    <li>
+      PhotoStructure always scans your library folder for photos and videos.
+    </li>
+  </ul>
+</details>
+<%- include('_setting-override', { settingName: 'libraryDir', override:
+locals.override }) %> <% if (locals.override == null) { %> <%# Its own sign-in
+mode doesn't describe a library while the environment sets one. %> <% if
+(locals.authModeEnvKey) { %>
+<p class="details">
+  <%= locals.authModeEnvKey %> sets sign-in for whichever library opens.
+</p>
+<% } %>
+<div role="radiogroup" aria-labelledby="library-dir-choice-label">
+  <% if (locals.suggestedLibraryDirs) { %> <%
+  locals.suggestedLibraryDirs.forEach((ea, index) => { %>
+  <p></p>
+  <label for="libraryDir<%= index %>">
+    <input
+      name="libraryDirRadio"
+      type="radio"
+      value="<%= ea.nativePath %>"
+      id="libraryDir<%= index %>"
+      data-library-name="<%= ea.libraryName ?? '' %>"
+      <%= index === 0 && locals.libraryDir == null ? 'checked' : '' %>
+    />
+    <div class="wbrpath"><%- ea.wbrPath %></div>
+    <%# A named library's description carries its name (FE-17). %> <% if
+    (ea.isCurrentLibrary) { %>
+    <div class="details">This is your current PhotoStructure library.</div>
+    <% } else if (ea.isLibrary && ea.libraryName) { %>
+    <div class="details">PhotoStructure library “<%= ea.libraryName %>”</div>
+    <% } else if (ea.isLibrary) { %>
+    <div class="details">This is a PhotoStructure library.</div>
+    <% } %> <% if (ea.signInLabel) { %>
+    <div class="details"><%= ea.signInLabel %></div>
+    <% } %> <% if (ea.lastOpenedLabel) { %>
+    <div class="details"><%= ea.lastOpenedLabel %></div>
+    <% } %>
+    <div class="details">
+      (<%= ea.free %> available<% if (ea.label) { %>&nbsp;on <%= ea.label %><% }
+      %><% if (ea.remote) { %>&nbsp;on <%= ea.remoteShare %>@<%= ea.remoteHost
+      %><% } %>)
+    </div>
+  </label>
+  <% }) %> <% } else { %>
+  <p class="warning">
+    No library folders were suggested automatically. Enter a writable custom
+    library directory on a volume with at least <%= locals.minFreeAvailable %>
+    free disk space.
+  </p>
+  <% } %>
+
+  <p></p>
+  <%# `libraryDir` is set only when the form comes back after a request that
+  chose this row, so the row stays checked with what was typed (1D-96 A). %>
+  <label
+    class="library-dir-custom path-component"
+    for="libraryDirCustom"
+    name="libraryDir"
+  >
+    <input
+      id="libraryDirCustom"
+      name="libraryDirRadio"
+      type="radio"
+      value="libraryDirCustom"
+      <%= locals.libraryDir == null ? '' : 'checked' %>
+    />
+    <input
+      id="libraryDirCustomInput"
+      class="select-directory-path"
+      name="libraryDir"
+      type="text"
+      placeholder="Custom library directory"
+      max="1024"
+      value="<%= locals.libraryDir ?? '' %>"
+    />
+    <p class="only-electron"></p>
+    <button
+      class="select-directory btn-small hidden only-electron"
+      type="button"
+      data-title="Choose a folder to store your PhotoStructure library"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        height="24"
+        viewBox="0 0 24 24"
+        width="24"
+      >
+        <path d="M0 0h24v24H0z" fill="none" />
+        <path
+          d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V6h5.17l2 2H20v10z"
+        />
+      </svg>
+      Select custom library folder
+    </button>
+  </label>
+</div>
+<% } %>

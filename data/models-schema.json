@@ -760,29 +760,6 @@
       ]
     },
     {
-      "tableName": "Session",
-      "columns": [
-        {
-          "name": "sid",
-          "type": "TEXT",
-          "notnull": true,
-          "pk": true
-        },
-        {
-          "name": "expired",
-          "type": "INTEGER",
-          "notnull": true,
-          "pk": false
-        },
-        {
-          "name": "sess",
-          "type": "TEXT",
-          "notnull": true,
-          "pk": false
-        }
-      ]
-    },
-    {
       "tableName": "ShaBlocklist",
       "columns": [
         {
