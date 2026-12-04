@@ -10,6 +10,13 @@ const librarySection = {
   icon: "library",
   title: "Library location",
 }
+// Its own card, so Library location keeps to the folder, which on Docker is a
+// bind mount (FE-11 B).
+const libraryNameSection = {
+  id: "section-library-name",
+  icon: "label",
+  title: "Library name",
+}
 const scanSection = {
   id: "section3",
   icon: "open-folder",
@@ -61,9 +68,11 @@ const licenseSection = {
 // Revealing is remembered by the browser. The hidden cards stay in the form,
 // so Save still posts every value. See revealAdvancedSettings in
 // src/fe/settings.ts.
-const settingsSections = [
+const selectingLibrary = locals.currentLibraryDir == null && !locals.isDocker
+const settingsSections = selectingLibrary ? [librarySection, libraryNameSection] : [
   planSection,
   librarySection,
+  libraryNameSection,
   scanSection,
   organizationSection,
   privacySection,
@@ -86,6 +95,9 @@ const originalsDirCopyAfterValue =
   locals.settingOverrides.originalsDir?.relativeToUnselectedLibrary === true
     ? " relative to the PhotoStructure Library selected above. This location is set"
     : ". This location is set"
+// Set where Plan and billing shows its Activate button. That button's form
+// renders after the Settings form, since HTML forms can't nest.
+let activationOffered = false
 %>
 <!doctype html>
 <html lang="en">
@@ -122,6 +134,16 @@ const originalsDirCopyAfterValue =
             <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
           </svg>
         </a>
+        <%# Material's "person", as NavMenu.vue shows it for Users. %>
+        <% if (locals.signInOnAtStartup) { %>
+        <a class="vicon hide-on-s" href="/users" title="Users">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path
+              d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+            />
+          </svg>
+        </a>
+        <% } %>
         <% } %>
         <a class="vicon hide-on-s" href="/health" title="Health checks">
           <img class="svg" src="/images/health.svg" />
@@ -137,7 +159,7 @@ const originalsDirCopyAfterValue =
         <img class="logo" src="/images/logo-white.svg" title="PhotoStructure" />
         <div class="text">Settings</div>
       </div>
-      <div class="right"></div>
+      <div class="right no-drag"><%- include('_account-menu') %></div>
     </header>
 
     <main>
@@ -149,6 +171,13 @@ const originalsDirCopyAfterValue =
 
       <div class="container reveal">
         <form class="settings-form mhauto" action="/settings" method="post">
+          <% if (locals.ownerCsrfToken != null) { %>
+          <input
+            type="hidden"
+            name="_csrf"
+            value="<%= locals.ownerCsrfToken %>"
+          />
+          <% } %>
           <input
             type="hidden"
             name="systemSettingsSha"
@@ -160,6 +189,7 @@ const originalsDirCopyAfterValue =
             value="<%= locals.librarySettingsSha %>"
           />
           <div class="settings-sections">
+            <% if (!selectingLibrary) { %>
             <div id="<%= planSection.id %>" class="section">
               <h2>
                 <i class="emj med <%= planSection.icon %>"></i>
@@ -239,16 +269,18 @@ const originalsDirCopyAfterValue =
                   renewal. <% } else { %> Re-enable automatic renewal. <% } %>
                 </p>
               </div>
-              <% } %> <% if (locals.subNeedsActivation) { %>
+              <% } %> <% if (locals.subNeedsActivation) { %> <%
+              activationOffered = true %>
               <div class="info message">
                 <p>
-                  <a href="/plans/activate?then=/settings"
-                    >Activate this installation</a
-                  >
-                  <% if (locals.subNetworkAccessDisabled) { %> so you can renew
-                  your <span class="plus">PLUS</span> license in your browser.
-                  <% } else { %> so your <span class="plus">PLUS</span> license
-                  can renew automatically. <% } %>
+                  <%= locals.subNetworkAccessDisabled ? "Browser" : "Automatic"
+                  %> renewal of your <span class="plus">PLUS</span> license
+                  isn&rsquo;t set up on this installation yet.
+                </p>
+                <p>
+                  <button type="submit" class="btn-small" form="plans-activate">
+                    Activate
+                  </button>
                 </p>
               </div>
               <% } %> <% if (locals.subTier === "lite") { %>
@@ -295,7 +327,9 @@ const originalsDirCopyAfterValue =
                 { %> &mdash; expires <%= locals.subExpiresAt %><% } %>.
               </p>
               <p>
-                <a href="/plans/billing?then=/settings">Manage subscription</a>
+                <a class="btn-small" href="/plans/billing?then=/settings"
+                  >Manage subscription</a
+                >
               </p>
               <% } else { %>
               <p>
@@ -308,7 +342,9 @@ const originalsDirCopyAfterValue =
               </p>
               <% } %>
               <p>
-                <a href="/plans/billing?then=/settings">Manage subscription</a>
+                <a class="btn-small" href="/plans/billing?then=/settings"
+                  >Manage subscription</a
+                >
               </p>
               <% } %> <% } %>
               <div class="buttons card-nav">
@@ -316,6 +352,7 @@ const originalsDirCopyAfterValue =
               </div>
             </div>
 
+            <% } %>
             <div id="<%= librarySection.id %>" class="section">
               <h2>
                 <i class="emj med <%= librarySection.icon %>"></i>
@@ -362,53 +399,12 @@ const originalsDirCopyAfterValue =
                   >How to change your library's location on Docker</a
                 >
               </p>
-              <% } %> <% } else if (locals.welcome) { %>
-              <details open>
-                <summary class="more-details" title="Click to toggle details">
-                  <span class="visually-hidden"
-                    >Toggle library information</span
-                  >
-                </summary>
-                <p>
-                  Your
-                  <a
-                    href="https://photostructure.com/guide/library/"
-                    target="_blank"
-                    rel="noopener"
-                    >PhotoStructure Library</a
-                  >
-                  holds
-                </p>
-                <ul>
-                  <li>a metadata database of your photos and videos,</li>
-                  <li>web-safe previews of your images and videos,</li>
-                  <li>
-                    and, if you enable
-                    <a href="#auto-organize">automatic organization</a>, a copy
-                    of all your original photos and videos.
-                  </li>
-                </ul>
-                <p>A couple more things to note:</p>
-                <ul>
-                  <li>
-                    This folder must have
-                    <a
-                      href="https://photostructure.com/getting-started/how-much-disk-space-do-i-need-for-my-photostructure-library/"
-                      target="_blank"
-                      rel="noopener"
-                      >lots of free space</a
-                    >.
-                  </li>
-                  <li>
-                    This can be an existing directory, with existing photos and
-                    videos.
-                  </li>
-                  <li>
-                    PhotoStructure always scans your library folder for photos
-                    and videos.
-                  </li>
-                </ul>
-              </details>
+              <% } %> <% } else if (locals.currentLibraryDir == null) { %>
+              <%- include('_library-dir-choice', { suggestedLibraryDirs:
+              locals.suggestedLibraryDirs, minFreeAvailable: locals.minFreeAvailable,
+              libraryDir: locals.libraryDir, override:
+              locals.settingOverrides.libraryDir, authModeEnvKey:
+              locals.authModeEnvKey }) %>
               <% } else { %>
               <details open>
                 <summary class="more-details" title="Click to toggle details">
@@ -417,116 +413,65 @@ const originalsDirCopyAfterValue =
                   >
                 </summary>
                 <p>
-                  Your
                   <a
                     href="https://photostructure.com/guide/library/"
                     target="_blank"
                     rel="noopener"
-                    >PhotoStructure Library</a
+                    >What's a PhotoStructure Library?</a
                   >
-                  is currently
-                  <tt id="currentLibraryDir"><%= locals.currentLibraryDir %></tt
-                  ><% if (locals.currentLibraryLastOpened) { %>.
-                  <span id="currentLibraryLastOpened"
-                    ><%= locals.currentLibraryLastOpened %></span
-                  ><% } %>
                 </p>
+                <% if (locals.isDesktop) { %>
                 <p>
-                  Changing your library location closes your current library and
-                  either creates or opens a library in your new folder.
+                  To change libraries, use
+                  <%= locals.isMac ? "PhotoStructure" : "File" %> › Change
+                  Library….
                 </p>
+                <% } else { %>
                 <p>
-                  Prior library contents will not be copied over unless you
-                  import your prior library folder.
+                  To change libraries, stop PhotoStructure and run it with
+                  <code>--reset-library</code>.
                 </p>
-              </details>
-              <% } %> <% if (!locals.isDocker) { %> <%-
-              include('_setting-override', { settingName: 'libraryDir',
-              override: locals.settingOverrides.libraryDir }) %> <% } %> <% if
-              (!locals.isDocker && locals.settingOverrides.libraryDir == null) {
-              %> <% if (locals.suggestedLibraryDirs) { %> <%
-              locals.suggestedLibraryDirs.forEach((ea, index) => { %>
-              <p></p>
-              <label for="libraryDir<%= index %>">
-                <input
-                  name="libraryDirRadio"
-                  type="radio"
-                  value="<%= ea.nativePath %>"
-                  id="libraryDir<%= index %>"
-                  <%= index === 0 ? 'checked' : '' %>
-                />
-                <div class="wbrpath"><%- ea.wbrPath %></div>
-                <% if (ea.isCurrentLibrary) { %>
-                <div class="details">
-                  This is your current PhotoStructure library.
-                </div>
-                <% } else if (ea.isLibrary) { %>
-                <div class="details">This is a PhotoStructure library.</div>
-                <% } %> <% if (ea.lastOpenedLabel) { %>
-                <div class="details"><%= ea.lastOpenedLabel %></div>
                 <% } %>
-                <div class="details">
-                  (<%= ea.free %> available<% if (ea.label) { %>&nbsp;on <%=
-                  ea.label %><% } %><% if (ea.remote) { %>&nbsp;on <%=
-                  ea.remoteShare %>@<%= ea.remoteHost %><% } %>)
-                </div>
-              </label>
-              <% }) %> <% } else { %>
-              <p class="warning">
-                No library folders were suggested automatically. Enter a
-                writable custom library directory on a volume with at least <%=
-                locals.minFreeAvailable %> free disk space.
+                <p>Your library directory cannot be changed from this page.</p>
+              </details>
+              <%# The location is the card's content, so it sits below the
+              details panel, which holds the documentation and links (maintainer,
+              2026-12-02). %>
+              <p>
+                Your library is
+                <tt id="currentLibraryDir"><%= locals.currentLibraryDir %></tt>.
               </p>
-              <% } %>
-
-              <p></p>
-              <label
-                class="library-dir-custom path-component"
-                for="libraryDirCustom"
-                name="libraryDir"
-              >
-                <input
-                  id="libraryDirCustom"
-                  name="libraryDirRadio"
-                  type="radio"
-                  value="libraryDirCustom"
-                />
-                <input
-                  id="libraryDirCustomInput"
-                  class="select-directory-path"
-                  name="libraryDir"
-                  type="text"
-                  placeholder="Custom library directory"
-                  max="1024"
-                  value="<%= locals.libraryDir ?? '' %>"
-                />
-                <p class="only-electron"></p>
-                <button
-                  class="select-directory btn-small hidden only-electron"
-                  type="button"
-                  data-title="Choose a folder to store your PhotoStructure library"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    width="24"
-                  >
-                    <path d="M0 0h24v24H0z" fill="none" />
-                    <path
-                      d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V6h5.17l2 2H20v10z"
-                    />
-                  </svg>
-                  Select custom library folder
-                </button>
-              </label>
-              <% } %>
+              <%- include('_setting-override', { settingName: 'libraryDir',
+              override: locals.settingOverrides.libraryDir }) %>
+              <% } %> <% if (!selectingLibrary) { %>
               <div class="buttons card-nav">
                 <a class="back btn-small" href="#section1" rel="prev">Back</a>
-                <a class="next btn-small" href="#section3" rel="next">Next</a>
+                <a class="next btn-small" href="#<%= libraryNameSection.id %>" rel="next">Next</a>
               </div>
+              <% } %>
             </div>
 
+            <div id="<%= libraryNameSection.id %>" class="section">
+              <h2>
+                <i class="emj med <%= libraryNameSection.icon %>"></i>
+                <%= libraryNameSection.title %>
+              </h2>
+              <%# The first suggested folder starts checked, so the field starts
+              with its name, except when a custom folder request comes back
+              (SettingsRouter's `customLibraryDir`); src/fe/LibraryNamePrefill.ts
+              follows the checked row (FE-9). %> <%- include('_library-name-field', { libraryName:
+              locals.libraryName ?? (selectingLibrary ?
+              locals.suggestedLibraryDirs?.[0]?.libraryName : undefined),
+              override: locals.settingOverrides.libraryName, maxLength:
+              locals.libraryNameMaxLength }) %> <% if (!selectingLibrary) { %>
+              <div class="buttons card-nav">
+                <a class="back btn-small" href="#<%= librarySection.id %>" rel="prev">Back</a>
+                <a class="next btn-small" href="#section3" rel="next">Next</a>
+              </div>
+              <% } %>
+            </div>
+
+            <% if (!selectingLibrary) { %>
             <div id="<%= scanSection.id %>" class="section">
               <h2 id="scan-path-section">
                 <i class="emj med <%= scanSection.icon %>"></i>
@@ -706,7 +651,7 @@ const originalsDirCopyAfterValue =
               </fieldset>
 
               <div class="buttons card-nav">
-                <a class="back btn-small" href="#section2" rel="prev">Back</a>
+                <a class="back btn-small" href="#<%= libraryNameSection.id %>" rel="prev">Back</a>
                 <a class="next btn-small" href="#section4" rel="next">Next</a>
               </div>
             </div>
@@ -890,6 +835,7 @@ const originalsDirCopyAfterValue =
                     name="allowUserAgent"
                     type="radio"
                     value="true"
+                    required
                     <%= locals.allowUserAgent === true ? 'checked' : '' %>
                     <%= locals.settingOverrides.allowUserAgent != null ||
                     locals.externalRequestsDisabledSource != null ? 'disabled'
@@ -908,6 +854,7 @@ const originalsDirCopyAfterValue =
                     name="allowUserAgent"
                     type="radio"
                     value="false"
+                    required
                     <%= locals.allowUserAgent === false ? 'checked' : '' %>
                     <%= locals.settingOverrides.allowUserAgent != null ||
                     locals.externalRequestsDisabledSource != null ? 'disabled'
@@ -1510,36 +1457,6 @@ const originalsDirCopyAfterValue =
                 </label>
               </p>
 
-              <h3>Update channel</h3>
-              <%- include('_setting-override', { settingName: 'updateChannel',
-              override: locals.settingOverrides.updateChannel }) %>
-              <p>
-                <label>
-                  <input
-                    type="radio"
-                    name="updateChannel"
-                    value="beta"
-                    <%= locals.updateChannel === 'beta' ? 'checked' : '' %>
-                    <%= locals.settingOverrides.updateChannel != null ?
-                    'disabled' : '' %>
-                  />
-                  <b>beta</b> — newer features, may have bugs
-                </label>
-              </p>
-              <p>
-                <label>
-                  <input
-                    type="radio"
-                    name="updateChannel"
-                    value="stable"
-                    <%= locals.updateChannel === 'stable' ? 'checked' : '' %>
-                    <%= locals.settingOverrides.updateChannel != null ?
-                    'disabled' : '' %>
-                  />
-                  <b>stable</b> — may have <em>fewer</em> bugs
-                </label>
-              </p>
-
               <div class="buttons card-nav">
                 <a class="back btn-small" href="#section5" rel="prev">Back</a>
                 <a class="next btn-small" href="#section9" rel="next">Next</a>
@@ -1627,31 +1544,32 @@ const originalsDirCopyAfterValue =
               </div>
             </div>
 
+            <% } %>
+            <%# An existing library never shows the Start form, so until this
+            install has accepted the license, the library-selection page shows
+            this card too, and Continue accepts it. %>
+            <% const acceptsLicense = selectingLibrary || locals.welcome %>
+            <% if (!selectingLibrary || locals.eulaAcceptanceNeeded) { %>
             <div id="<%= licenseSection.id %>" class="section">
               <h2>
                 <i class="emj med <%= licenseSection.icon %>"></i>
                 <%= licenseSection.title %>
               </h2>
 
-              <% if (locals.welcome) { %>
-              <details open>
+              <details <%= acceptsLicense ? 'open' : '' %>>
                 <summary class="more-details" title="Click to toggle details">
                   <span class="visually-hidden">Toggle license agreement</span>
                 </summary>
                 <div class="eula"><%- include('eula.html') %></div>
               </details>
-              <% } else { %>
-              <details>
-                <summary class="more-details" title="Click to toggle details">
-                  <span class="visually-hidden">Toggle license agreement</span>
-                </summary>
-                <div class="eula"><%- include('eula.html') %></div>
-              </details>
-              <% } %> <% if (locals.welcome) { %>
+              <% if (acceptsLicense) { %>
               <p>
-                <b>By clicking Start you agree to all terms of this license.</b>
+                <b
+                  >By clicking <%= selectingLibrary ? "Continue" : "Start" %>
+                  you agree to all terms of this license.</b
+                >
               </p>
-              <% } %>
+              <% } %> <% if (!selectingLibrary) { %>
               <div class="buttons card-nav">
                 <a
                   class="back btn-small"
@@ -1661,9 +1579,17 @@ const originalsDirCopyAfterValue =
                   >Back</a
                 >
               </div>
+              <% } %>
             </div>
-
-            <% if (locals.welcome) { %>
+            <% } %> <% if (selectingLibrary) { %>
+            <div class="buttons section">
+              <p>
+                Choose your library first. You can review its settings after it
+                opens.
+              </p>
+              <button class="btn" type="submit" name="action">Continue</button>
+            </div>
+            <% } else if (locals.welcome) { %>
             <div class="buttons section">
               <button
                 class="btn"
@@ -1718,6 +1644,9 @@ const originalsDirCopyAfterValue =
             <% } %>
           </div>
 
+          <%# An index of one or two cards only fills a second column and
+          pushes them off center (maintainer, 2026-11-25 and FE-25). %> <% if
+          (settingsSections.length > 2) { %>
           <nav class="settings-toc section" aria-label="Settings sections">
             <ul>
               <% for (const section of settingsSections) { %> <% if (section ===
@@ -1741,7 +1670,22 @@ const originalsDirCopyAfterValue =
               <% } %>
             </ul>
           </nav>
+          <% } %>
         </form>
+        <% if (activationOffered) { %> <%# Posts straight to postPlansActivate()
+        in PlansRouter.ts, skipping the confirmation page behind GET
+        /plans/activate (maintainer, 2026-12-03). %>
+        <form id="plans-activate" action="/plans/activate" method="post">
+          <% if (locals.ownerCsrfToken != null) { %>
+          <input
+            type="hidden"
+            name="_csrf"
+            value="<%= locals.ownerCsrfToken %>"
+          />
+          <% } %>
+          <input type="hidden" name="then" value="/settings" />
+        </form>
+        <% } %>
       </div>
     </main>
 

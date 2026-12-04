@@ -50,6 +50,10 @@
     data-mtle="<%= locals.mtle %>"
     data-pwp="<%= locals.pwp %>"
     data-library-uuid="<%= locals.libraryUuid %>"
+    <% if (locals.ownerCsrfToken != null) { %>
+    data-owner-csrf-token="<%= locals.ownerCsrfToken %>"
+    data-owner-email="<%= locals.ownerEmail %>"
+    <% } %>
   >
     <div id="mount"></div>
     <%# No cacheBuster here, unlike the stylesheet above. Lazy chunks import the

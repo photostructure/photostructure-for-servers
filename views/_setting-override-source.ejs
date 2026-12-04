@@ -1,0 +1,6 @@
+<%# Who set an overridden setting, after "by": the environment variable, the
+setting, or a command-line option. %> <% if (locals.override.kind ===
+"environment") { %>the <code><%= locals.override.source %></code> environment
+variable<% } else if (locals.override.kind === "setting") { %>the
+<code><%= locals.override.source %></code> setting<% } else { %>a command-line
+option<% } -%>
