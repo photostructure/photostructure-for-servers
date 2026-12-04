@@ -11,31 +11,27 @@
     />
     <%- include('_fouc-prevention') %>
   </head>
-  <body id="app" class="docker-setup <%= locals.bodyClass ?? '' %>">
+  <body id="app" class="docker-setup onboarding-page <%= locals.bodyClass ?? '' %>">
     <div class="drag-bar"></div>
     <main>
-      <div class="container docker-setup-container flex-center">
+      <div class="container onboarding-container flex-center">
+        <div class="onboarding-lockup reveal">
+          <p class="onboarding-welcome">Welcome to</p>
+          <img
+            class="logo"
+            src="/images/logo-horizontal.svg"
+            alt="PhotoStructure"
+          />
+        </div>
         <section
           class="section onboarding-card docker-setup-card reveal"
           aria-labelledby="docker-setup-title"
         >
-          <div class="hero center">
-            <p class="onboarding-welcome">Welcome to</p>
-            <img
-              class="logo"
-              src="/images/logo-horizontal.svg"
-              alt="PhotoStructure"
-            />
-            <% if (locals.version) { %>
-            <small class="version">v<%= locals.version %></small>
-            <% } %>
-          </div>
-
           <% if (locals.isEphemeral) { %>
           <h1 id="docker-setup-title">Give your library a permanent home</h1>
           <p class="docker-setup-intro">
-            Bind-mount <code><%= locals.libraryDir %></code>, then recreate this
-            container.
+            Bind-mount <code>/ps/library</code> (or the directory you set with
+            <code>PS_LIBRARY_DIR</code>), then recreate this container.
           </p>
 
           <div class="docker-setup-actions">
@@ -62,10 +58,11 @@
             PhotoStructure cannot write to its library
           </h1>
           <p class="docker-setup-intro">
-            <code><%= locals.libraryDir %></code> is mounted, but PhotoStructure
-            runs as user <%= locals.uid %> and group <%= locals.gid %>, which
-            cannot write to it. Give that user ownership of the folder behind
-            it, then reload this page.
+            <code>/ps/library</code> (or the directory you set with
+            <code>PS_LIBRARY_DIR</code>) is mounted, but the user and group
+            PhotoStructure runs as, set by <code>PUID</code> and
+            <code>PGID</code>, cannot write to it. Give that user ownership of
+            the folder behind it, then reload this page.
           </p>
 
           <div class="docker-setup-actions">

@@ -1,0 +1,15 @@
+-- Sign-in: drops the Session table that releases before sign-in kept here.
+-- The sign-in tables live in the auth database (data/migrations/auth), which
+-- web reaches over its own connection, so sync's writes to this database
+-- don't hold up sign-in writes.
+--
+-- Dated after every shipped release's build date, so those releases refuse a
+-- library this migration touched instead of opening it with no sign-in
+-- enforced: their Migration.ts unknownMigrations_ flags a recorded migration
+-- dated on or after the running build's gitDate.
+--
+-- IF EXISTS: test libraries that ran the pre-release 20261024_library_sign_in
+-- (now in RetiredMigrations) already dropped it. Session rows from releases
+-- before sign-in name no user and have no trustworthy creation time, so they
+-- are dropped with the table.
+DROP TABLE IF EXISTS Session;

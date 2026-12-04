@@ -1,0 +1,215 @@
+<!-- prettier-ignore -->
+<%
+const roleLabels = { admin: "Admin", editor: "Editor", viewer: "Viewer" }
+// Every form POSTs. In email and OIDC modes each carries the session's CSRF token.
+const csrf = locals.ownerCsrfToken
+%>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PhotoStructure users</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="/app/settings.css<%= locals.cacheBuster ? '?_=' + locals.cacheBuster : '' %>"
+      nonce="<%= locals.nonce %>"
+    />
+    <%- include('_fouc-prevention') %>
+  </head>
+  <body id="app" class="settings <%= locals.bodyClass ?? '' %>">
+    <header class="reveal bg-color-gradient left-middle-right">
+      <div class="left no-drag">
+        <a class="vicon" href="/" title="Return to library">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+          </svg>
+        </a>
+        <a class="vicon" href="/settings" title="Settings">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path
+              d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"
+            />
+          </svg>
+        </a>
+      </div>
+      <div class="title middle">
+        <img class="logo" src="/images/logo-white.svg" title="PhotoStructure" />
+        <div class="text">Users</div>
+      </div>
+      <div class="right no-drag"><%- include('_account-menu') %></div>
+    </header>
+
+    <main>
+      <% if (locals.err) { %>
+      <div class="error sticky message" role="alert">
+        <p><%= locals.err %></p>
+      </div>
+      <% } else if (locals.notice) { %>
+      <div class="success sticky message" role="status">
+        <p><%= locals.notice %></p>
+      </div>
+      <% } %>
+
+      <div class="container reveal">
+        <div class="settings-sections users-page">
+          <div class="section">
+            <h2>
+              <i class="emj med handshake"></i>
+              Users
+            </h2>
+            <p>
+              When this library uses email or OIDC sign-in, only these people
+              can sign in. Choose how people sign in on the computer that runs
+              PhotoStructure, with <code>photostructure auth</code>.
+            </p>
+            <ul>
+              <li>
+                <b>Viewers</b> browse, search, and download photos and videos.
+              </li>
+              <li>
+                <b>Editors</b> can also favorite and rotate them, and mark them
+                for archive, trash, or removal.
+              </li>
+              <li>
+                <b>Admins</b> can also change settings and manage users.
+              </li>
+            </ul>
+            <p>
+              Changing a user&rsquo;s role, removing them, or clearing their
+              OIDC link signs them out.
+            </p>
+
+            <% if (locals.users.length === 0) { %>
+            <p>This library has no users yet.</p>
+            <% } else { %>
+            <div class="users-table">
+              <table class="users">
+                <thead>
+                  <tr>
+                    <th>Email address</th>
+                    <th>Role</th>
+                    <th>OIDC link</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% for (const user of locals.users) { %>
+                  <tr>
+                    <td class="user-email">
+                      <%= user.email %> <% if (user.id ===
+                      locals.currentUserId) { %>(you)<% } %>
+                    </td>
+                    <td>
+                      <form
+                        action="/users/<%= user.id %>/role"
+                        method="post"
+                      >
+                        <% if (csrf != null) { %>
+                        <input type="hidden" name="_csrf" value="<%= csrf %>" />
+                        <% } %>
+                        <select
+                          name="role"
+                          aria-label="Role for <%= user.email %>"
+                        >
+                          <% for (const role of locals.roles) { %>
+                          <option
+                            value="<%= role %>"
+                            <%= role === user.role ? "selected" : "" %>
+                          >
+                            <%= roleLabels[role] %>
+                          </option>
+                          <% } %>
+                        </select>
+                        <button class="btn-small" type="submit">Change</button>
+                      </form>
+                    </td>
+                    <td>
+                      <% if (user.oidcSubject != null) { %>
+                      <form
+                        action="/users/<%= user.id %>/clear-oidc-link"
+                        method="post"
+                      >
+                        <% if (csrf != null) { %>
+                        <input type="hidden" name="_csrf" value="<%= csrf %>" />
+                        <% } %>
+                        <span>Linked</span>
+                        <button
+                          class="btn-small"
+                          type="submit"
+                          title="Let a different OIDC account sign in as this user"
+                        >
+                          Clear
+                        </button>
+                      </form>
+                      <% } else { %> Not linked <% } %>
+                    </td>
+                    <td>
+                      <form
+                        action="/users/<%= user.id %>/remove"
+                        method="post"
+                      >
+                        <% if (csrf != null) { %>
+                        <input type="hidden" name="_csrf" value="<%= csrf %>" />
+                        <% } %>
+                        <button
+                          class="btn-small"
+                          type="submit"
+                          aria-label="Remove <%= user.email %>"
+                        >
+                          Remove
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+            <% } %>
+          </div>
+
+          <div class="section">
+            <h2>Add a user</h2>
+            <form action="/users/add" method="post">
+              <% if (csrf != null) { %>
+              <input type="hidden" name="_csrf" value="<%= csrf %>" />
+              <% } %>
+              <h3><label for="new-user-email">Email address</label></h3>
+              <p>
+                <input
+                  id="new-user-email"
+                  class="user-email-input"
+                  type="email"
+                  name="email"
+                  required
+                  autocomplete="off"
+                  value="<%= locals.addEmail ?? '' %>"
+                />
+              </p>
+              <fieldset class="settings-control-fieldset">
+                <legend><h3>Role</h3></legend>
+                <% for (const role of locals.roles) { %>
+                <p>
+                  <label>
+                    <input
+                      type="radio"
+                      name="role"
+                      value="<%= role %>"
+                      <%= role === (locals.addRole ?? "viewer") ? "checked" : "" %>
+                    />
+                    <b><%= roleLabels[role] %></b>
+                  </label>
+                </p>
+                <% } %>
+              </fieldset>
+              <div class="buttons">
+                <button class="btn" type="submit">Add user</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -60,5 +60,8 @@ in ServerToastHelpers.ts. AJAX requests get a JSON toast instead. %>
       <% } %>
       <a href="/" class="home-link">Return Home</a>
     </main>
+    <%# This page has no header, so the header's account menu sits in the top
+    right corner, as on the welcome pages. %>
+    <div class="corner-account no-drag"><%- include('_account-menu') %></div>
   </body>
 </html>

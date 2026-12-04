@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title><%= locals.title %> - Log in</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="/app/settings.css"
+      nonce="<%= locals.nonce %>"
+    />
+    <%- include('_fouc-prevention') %>
+    <script nonce="<%= locals.nonce %>">
+      // iOS keeps the layout viewport's height when its on-screen keyboard
+      // opens, so the card stays centered behind the keyboard. visualViewport
+      // shrinks instead; times its scale, so pinch-zooming changes nothing.
+      // settings.scss centers the logo and card in this height.
+      (function () {
+        var viewport = window.visualViewport;
+        function fit() {
+          document.documentElement.style.setProperty(
+            "--onboarding-viewport-height",
+            viewport.height * viewport.scale + "px"
+          );
+        }
+        viewport.addEventListener("resize", fit);
+        fit();
+      })();
+    </script>
+    <% if (locals.step === "oidcContinue") { %>
+    <meta http-equiv="refresh" content="0;url=<%= locals.providerUrl %>" />
+    <% } %>
+  </head>
+  <body id="app" class="auth-page onboarding-page">
+    <main>
+      <div class="container onboarding-container flex-center">
+        <div class="onboarding-lockup reveal">
+          <img
+            class="logo"
+            src="/images/logo-horizontal.svg"
+            alt="PhotoStructure"
+          />
+        </div>
+        <section
+          class="section onboarding-card auth-card login-card reveal"
+          aria-labelledby="login-title"
+        >
+          <h1 id="login-title" class="login-title">
+            <%= locals.libraryName ?? "Log in" %>
+          </h1>
+          <% if (locals.step === "email") { %>
+          <p class="login-text">
+            Use the email address linked to this library.
+          </p>
+          <% } else if (locals.step === "code") { %>
+          <p class="login-text">
+            We emailed a 6-digit code to <strong><%= locals.email %></strong>
+            if it belongs to a user of this library.
+            <button
+              class="auth-change"
+              type="submit"
+              form="change-sign-in-email"
+            >
+              Change
+            </button>
+          </p>
+          <p class="login-text">
+            The code works for <%= locals.codeLifetimeMinutes %> minutes; asking
+            again within that time sends no new email. Check your spam folder if
+            it doesn't arrive, or ask the person who runs this library.
+          </p>
+          <% } else if (locals.step === "oidc") { %>
+          <p class="login-text">
+            This library signs its users in with an identity provider.
+          </p>
+          <% } else if (locals.step === "oidcContinue") { %>
+          <p class="login-text">
+            Continuing to your identity provider. In the PhotoStructure desktop
+            app, continue in the sign-in window.
+          </p>
+          <% } %> <% if (locals.error) { %>
+          <p class="error message auth-error" role="alert">
+            <%= locals.error %>
+          </p>
+          <% } %> <% if (locals.step === "email") { %>
+          <form
+            class="auth-form login-form"
+            action="/login/email"
+            method="post"
+          >
+            <input type="hidden" name="next" value="<%= locals.next %>" />
+            <label for="user-email">Email address</label>
+            <input
+              id="user-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              value="<%= locals.email %>"
+              required
+              autofocus
+            />
+            <div class="buttons">
+              <button class="btn login-button" type="submit">
+                Email me a code
+              </button>
+            </div>
+          </form>
+          <% } else if (locals.step === "code") { %>
+          <form class="auth-form login-form" action="/login/code" method="post">
+            <input type="hidden" name="next" value="<%= locals.next %>" />
+            <input type="hidden" name="email" value="<%= locals.email %>" />
+            <label for="sign-in-code">Sign-in code</label>
+            <input
+              id="sign-in-code"
+              name="code"
+              type="text"
+              autocomplete="one-time-code"
+              inputmode="numeric"
+              maxlength="12"
+              required
+              autofocus
+            />
+            <div class="buttons">
+              <button
+                class="btn grey login-button"
+                type="submit"
+                form="resend-sign-in-code"
+              >
+                Ask for a code again
+              </button>
+              <button class="btn login-button" type="submit">Log in</button>
+            </div>
+          </form>
+          <form id="resend-sign-in-code" action="/login/email" method="post">
+            <input type="hidden" name="next" value="<%= locals.next %>" />
+            <input type="hidden" name="email" value="<%= locals.email %>" />
+          </form>
+          <form id="change-sign-in-email" action="/login/change" method="post">
+            <input type="hidden" name="next" value="<%= locals.next %>" />
+            <input type="hidden" name="email" value="<%= locals.email %>" />
+          </form>
+          <% } else if (locals.step === "oidc") { %>
+          <form
+            class="auth-form login-form"
+            action="/auth/oidc/start"
+            method="post"
+          >
+            <input type="hidden" name="next" value="<%= locals.next %>" />
+            <div class="buttons">
+              <button class="btn login-button" type="submit" autofocus>
+                Sign in with your identity provider
+              </button>
+            </div>
+          </form>
+          <% } else if (locals.step === "oidcContinue") { %>
+          <div class="buttons">
+            <a
+              id="oidc-continue"
+              class="btn login-button"
+              href="<%= locals.providerUrl %>"
+              >Continue to your identity provider</a
+            >
+          </div>
+          <% } %>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

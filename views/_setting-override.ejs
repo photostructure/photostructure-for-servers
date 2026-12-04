@@ -3,13 +3,19 @@
   class="setting-override-source"
   data-setting-override="<%= locals.settingName %>"
 >
-  <%= locals.beforeValue ?? "Currently set to" %>
+  <%# Two or more values (scan paths, preview sizes) are a bulleted list, one
+  item per line; one value reads inline. %> <% if
+  (locals.override.effectiveValues.length > 1) { %> Currently set by <%-
+  include('_setting-override-source', { override: locals.override }) %> to:
+  <ul class="setting-override-values">
+    <% for (const value of locals.override.effectiveValues) { %>
+    <li><code class="setting-override-value"><%= value %></code></li>
+    <% } %>
+  </ul>
+  <% } else { %> <%= locals.beforeValue ?? "Currently set to" %>
   <code class="setting-override-value"
-    ><%= locals.override.effectiveValue %></code
-  ><%= locals.afterValue ?? "" %> <% if (locals.override.kind === "environment")
-  { %> by the <code><%= locals.override.source %></code> environment variable<%
-  } else if (locals.override.kind === "setting") { %> by the
-  <code><%= locals.override.source %></code> setting<% } else { %> by a
-  command-line option<% } %><%= locals.afterSource ?? "" %>
+    ><%= locals.override.effectiveValues[0] %></code
+  ><%= locals.afterValue ?? "" %> by <%- include('_setting-override-source', {
+  override: locals.override }) %><%= locals.afterSource ?? "" %> <% } %>
 </span>
 <% } %>

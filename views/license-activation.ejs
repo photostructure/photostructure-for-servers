@@ -11,24 +11,48 @@
     />
     <%- include('_fouc-prevention') %>
   </head>
-  <body id="app" class="<%= locals.bodyClass ?? '' %>">
+  <body id="app" class="onboarding-page <%= locals.bodyClass ?? '' %>">
     <main>
-      <div class="container mh100vh flex-center">
+      <div class="container onboarding-container flex-center">
+        <div class="onboarding-lockup reveal">
+          <img
+            class="logo"
+            src="/images/logo-horizontal.svg"
+            alt="PhotoStructure"
+          />
+        </div>
         <section
           class="section onboarding-card license-activation-card reveal center"
           role="alert"
         >
-          <div class="hero center mt4em">
-            <img
-              class="logo"
-              src="/images/logo-horizontal.svg"
-              alt="PhotoStructure"
-            />
-            <h1><%= locals.title %></h1>
-          </div>
+          <h1><%= locals.title %></h1>
           <p><%= locals.message %></p>
-          <%# Continue is the primary action when it is the only action, and the
-          secondary one when retrying is the better next step. %>
+          <% if (locals.activateThen != null) { %>
+          <form
+            class="buttons license-activation-actions"
+            action="/plans/activate"
+            method="post"
+          >
+            <% if (locals.ownerCsrfToken != null) { %>
+            <input
+              type="hidden"
+              name="_csrf"
+              value="<%= locals.ownerCsrfToken %>"
+            />
+            <% } %>
+            <input
+              type="hidden"
+              name="then"
+              value="<%= locals.activateThen %>"
+            />
+            <%# A form, not a link: see getPlansActivate() in PlansRouter.ts. No
+            autofocus, so a stray Enter cannot spend an activation. %>
+            <button class="btn" type="submit">Activate</button>
+            <a class="btn grey" href="<%= locals.activateThen %>">Cancel</a>
+          </form>
+          <% } else { %> <%# Continue is the primary action when it is the only
+          action, and the secondary one when retrying is the better next step.
+          %>
           <div class="buttons license-activation-actions">
             <% if (locals.retryUrl) { %>
             <a class="btn" href="<%= locals.retryUrl %>">
@@ -42,8 +66,12 @@
               Continue
             </a>
           </div>
+          <% } %>
         </section>
       </div>
     </main>
+    <%# This page has no header, so the header's account menu sits in the top
+    right corner, as on the welcome pages. %>
+    <div class="corner-account no-drag"><%- include('_account-menu') %></div>
   </body>
 </html>

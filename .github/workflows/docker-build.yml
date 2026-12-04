@@ -41,8 +41,8 @@ jobs:
       # stale-means-new-version rule keeps re-runs out, so that is accepted.
       #
       # A stable release also moves :beta and :alpha only when prepare-server.sh
-      # advanced those branches to it, which it skips while a beta line is in
-      # progress. So a stable tag is stale only when main has moved on, and each
+      # advanced those branches to it, as it does for every stable release.
+      # So a stable tag is stale only when main has moved on, and each
       # of :beta and :alpha moves only if its branch holds this exact version --
       # a stable re-run cannot roll those users back.
       - name: Refuse to publish a superseded release

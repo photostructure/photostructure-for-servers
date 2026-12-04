@@ -1,0 +1,17 @@
+<%# The library's name, in Settings' Library name card. The library's sign-in
+page shows it as its title. The card's heading names the field, so its label is
+only for screen readers. %>
+<p>Optional. Your sign-in page shows this as its title.</p>
+<%- include('_setting-override', { settingName: 'libraryName', override:
+locals.override }) %> <% if (locals.override == null) { %>
+<label class="visually-hidden" for="libraryName">Library name</label>
+<input
+  id="libraryName"
+  class="library-name"
+  name="libraryName"
+  type="text"
+  maxlength="<%= locals.maxLength %>"
+  autocomplete="off"
+  value="<%= locals.libraryName ?? '' %>"
+/>
+<% } %>
