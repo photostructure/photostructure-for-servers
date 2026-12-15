@@ -361,7 +361,8 @@ let activationOffered = false
               <% if (locals.isDocker) { %> <% if (locals.currentLibraryDir) { %>
               <p>
                 Your library is
-                <tt id="currentLibraryDir"><%= locals.currentLibraryDir %></tt
+                <tt id="currentLibraryDir" class="break-word"
+                  ><%= locals.currentLibraryDir %></tt
                 >.<% if (locals.currentLibraryLastOpened) { %>
                 <span id="currentLibraryLastOpened"
                   ><%= locals.currentLibraryLastOpened %></span
@@ -439,7 +440,9 @@ let activationOffered = false
               2026-12-02). %>
               <p>
                 Your library is
-                <tt id="currentLibraryDir"><%= locals.currentLibraryDir %></tt>.
+                <tt id="currentLibraryDir" class="break-word"
+                  ><%= locals.currentLibraryDir %></tt
+                >.
               </p>
               <%- include('_setting-override', { settingName: 'libraryDir',
               override: locals.settingOverrides.libraryDir }) %>

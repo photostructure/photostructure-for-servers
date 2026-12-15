@@ -54,6 +54,13 @@
     data-owner-csrf-token="<%= locals.ownerCsrfToken %>"
     data-owner-email="<%= locals.ownerEmail %>"
     <% } %>
+    <%# The Devices page: see WebService.ts's /devices mount. %>
+    <% if (locals.externalOrigin != null) { %>
+    data-external-origin="<%= locals.externalOrigin %>"
+    <% } %>
+    <% if (locals.deviceSession === true) { %>
+    data-device-session
+    <% } %>
   >
     <div id="mount"></div>
     <%# No cacheBuster here, unlike the stylesheet above. Lazy chunks import the
