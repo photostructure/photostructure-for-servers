@@ -62,7 +62,9 @@ directory that will hold the library, then choose how people sign in:
   are kept for later.
 
 The options save the mail server or provider with the library, in its
-owner-only `.photostructure/settings.toml`; a rerun changes only the options
+`.photostructure/settings.toml`, which by default becomes readable only by
+its owner once it holds the SMTP password or OIDC client secret (see the
+`restrictSettingsFileAccess` setting); a rerun changes only the options
 it names. To keep a password or client secret
 off the command line, pass `-` as its value and send it on stdin. `set-email`
 and `set-oidc` add that address as the library's first Admin. Start
