@@ -1,10 +1,10 @@
 {
-  "version": "2026.12.3",
+  "version": "2026.12.5",
   "versionMajor": 2026,
   "versionMinor": 12,
-  "versionPatch": 3,
+  "versionPatch": 5,
   "versionPrerelease": [],
-  "release": "2026.12.3+20261204054358",
-  "gitSha": "74f386952c104204dc8972e545789a77b810fc8a",
-  "gitDate": "2026-12-04T13:43:58.000Z"
+  "release": "2026.12.5+20261215065643",
+  "gitSha": "42c8b3930680f8d61e9305708e4e6de40b52302a",
+  "gitDate": "2026-12-15T14:56:43.000Z"
 }

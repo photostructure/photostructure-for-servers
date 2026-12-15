@@ -3,6 +3,41 @@
   "generator": "src/library/db/DbSchemaValid.ts",
   "tableInfo": [
     {
+      "tableName": "Album",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": true
+        },
+        {
+          "name": "tagId",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": false
+        },
+        {
+          "name": "coverAssetId",
+          "type": "INTEGER",
+          "notnull": false,
+          "pk": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": false
+        }
+      ]
+    },
+    {
       "tableName": "Asset",
       "columns": [
         {
@@ -854,7 +889,7 @@
           "name": "descendantId",
           "type": "INTEGER",
           "notnull": true,
-          "pk": false
+          "pk": true
         },
         {
           "name": "depth",

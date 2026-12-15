@@ -3,6 +3,76 @@
   "generator": "src/library/db/DbSchemaValid.ts",
   "tableInfo": [
     {
+      "tableName": "Device",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": true
+        },
+        {
+          "name": "userId",
+          "type": "INTEGER",
+          "notnull": false,
+          "pk": false
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": false
+        },
+        {
+          "name": "tokenHash",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": false
+        },
+        {
+          "name": "createdAt",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": false
+        },
+        {
+          "name": "lastUsedAt",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": false
+        }
+      ]
+    },
+    {
+      "tableName": "DevicePairing",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": true
+        },
+        {
+          "name": "userId",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": false
+        },
+        {
+          "name": "secretHash",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": false
+        },
+        {
+          "name": "expiresAt",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": false
+        }
+      ]
+    },
+    {
       "tableName": "EmailSignInChallenge",
       "columns": [
         {
@@ -184,6 +254,12 @@
         {
           "name": "userId",
           "type": "INTEGER",
+          "notnull": false,
+          "pk": false
+        },
+        {
+          "name": "deviceId",
+          "type": "TEXT",
           "notnull": false,
           "pk": false
         }
