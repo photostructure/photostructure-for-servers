@@ -1,0 +1,19 @@
+SigLIP 2 B/32-256, exported to ONNX by PhotoStructure
+
+These files are derived from Google's SigLIP 2 checkpoint
+google/siglip2-base-patch32-256 (https://huggingface.co/google/siglip2-base-patch32-256),
+revision 94dffa8cb1179de3e03f091dbc3917e5d5a9ae84, which Google publishes under the
+Apache License, Version 2.0 (see LICENSE).
+
+PhotoStructure changed them as follows, with bin/siglip2/export.py in the PhotoStructure
+source:
+
+- siglip2-b32-256-image.onnx is the checkpoint's image tower exported to ONNX, with its
+  input fixed to 1x3x256x256 and an L2 normalization added to its output.
+- siglip2-b32-256-text.onnx is the checkpoint's text tower exported to ONNX, with its
+  input fixed to 1x64 and an L2 normalization added to its output. Its token embedding
+  table is stored as float16 and cast back to float32 after the lookup.
+- siglip2-b32-256-tokenizer.json is the checkpoint's tokenizer.json, unchanged.
+
+See ATTRIBUTION for the Creative Commons attribution that Google's big_vision
+repository asks for.
