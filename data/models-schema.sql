@@ -27,7 +27,9 @@ CREATE TABLE "Asset" (
   renderWidth INTEGER,
   renderHeight INTEGER,
   previewSourceMtime INTEGER,
-  previewSourceSize INTEGER
+  previewSourceSize INTEGER,
+  title TEXT,
+  description TEXT
 ) STRICT;
 
 CREATE TABLE "AssetFile" (
@@ -237,6 +239,8 @@ CREATE INDEX AssetTag_assetId_tagId_idx ON AssetTag (assetId, tagId);
 
 CREATE UNIQUE INDEX AssetTag_tagId_assetId_udx ON AssetTag (tagId, assetId);
 
+CREATE INDEX Asset_capturedAtLocal_all_idx ON Asset (capturedAtLocal);
+
 CREATE INDEX Asset_capturedAtLocal_idx ON Asset (capturedAtLocal)
 WHERE
   shown = 1
@@ -245,8 +249,6 @@ WHERE
   AND deletedAt IS NULL;
 
 CREATE INDEX Asset_captured_at_idx ON Asset (id, capturedAtLocal);
-
-CREATE INDEX Asset_capturedAtLocal_all_idx ON Asset (capturedAtLocal);
 
 CREATE INDEX Asset_not_hidden_idx ON Asset (id)
 WHERE

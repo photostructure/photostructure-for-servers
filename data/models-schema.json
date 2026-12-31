@@ -147,6 +147,18 @@
           "type": "INTEGER",
           "notnull": false,
           "pk": false
+        },
+        {
+          "name": "title",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": false
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "notnull": false,
+          "pk": false
         }
       ]
     },

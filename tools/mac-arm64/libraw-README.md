@@ -1,12 +1,15 @@
 # LibRaw `dcraw_emu` and `raw-identify`
 
 Built locally for arm64 from the LibRaw
-[`0.22.2`](https://github.com/LibRaw/LibRaw/releases/tag/0.22.2) release.
+[`0.22.3`](https://github.com/LibRaw/LibRaw/releases/tag/0.22.3) release plus
+the six patches in `patches/libraw/` of
+[`base-tools-debian`](https://github.com/photostructure/base-tools-debian)
+commit `e3958b8`.
 
 Source archive:
 
-- URL: <https://github.com/LibRaw/LibRaw/archive/refs/tags/0.22.2.tar.gz>
-- SHA-256: `627928088300ecde6ca91ffd202e189203f04ad61ad12f0fe9dc57b9a7a0fb3c`
+- URL: <https://github.com/LibRaw/LibRaw/archive/refs/tags/0.22.3.tar.gz>
+- SHA-256: `7edf96c5b70cff88980a02ab0fc8af125cb6a4a377985573c654439d9d02355c`
 
 These executables were compiled locally, not downloaded as binaries.
 
@@ -16,8 +19,10 @@ These executables were compiled locally, not downloaded as binaries.
 brew install autogen autoconf automake libtool pkg-config cmake nasm
 
 SCRATCH="$(mktemp -d /tmp/phstr-libraw-arm64-XXXXXX)"
-LIBRAW_VERSION="0.22.2"
+LIBRAW_VERSION="0.22.3"
 JPEG_VERSION="3.2.0"
+# The oldest macOS PhotoStructure supports. The default is the build machine's.
+export MACOSX_DEPLOYMENT_TARGET=12.0
 
 curl -fsSL -o "$SCRATCH/LibRaw.tar.gz" \
   "https://github.com/LibRaw/LibRaw/archive/refs/tags/$LIBRAW_VERSION.tar.gz"
@@ -25,6 +30,8 @@ curl -fsSL -o "$SCRATCH/libjpeg-turbo.tar.gz" \
   "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/$JPEG_VERSION/libjpeg-turbo-$JPEG_VERSION.tar.gz"
 tar -xzf "$SCRATCH/LibRaw.tar.gz" -C "$SCRATCH"
 tar -xzf "$SCRATCH/libjpeg-turbo.tar.gz" -C "$SCRATCH"
+git clone https://github.com/photostructure/base-tools-debian "$SCRATCH/base-tools"
+git -C "$SCRATCH/base-tools" checkout e3958b8
 
 LIBRAW_SOURCE="$SCRATCH/LibRaw-$LIBRAW_VERSION"
 JPEG_SOURCE="$SCRATCH/libjpeg-turbo-$JPEG_VERSION"
@@ -39,6 +46,9 @@ cmake -S "$JPEG_SOURCE" -B "$JPEG_BUILD" \
 cmake --build "$JPEG_BUILD" --parallel 8
 
 cd "$LIBRAW_SOURCE"
+for p in "$SCRATCH"/base-tools/patches/libraw/*.patch; do
+  patch -p1 -F0 < "$p" || exit 1
+done
 autoreconf -fiv
 mkdir -p "$LIBRAW_BUILD"
 cd "$LIBRAW_BUILD"
@@ -56,10 +66,11 @@ strip bin/dcraw_emu bin/raw-identify
 
 ## Verification
 
-- `dcraw_emu` SHA-256: `7171c6e63a9f21796554fdcabb05e14704f160d2cef8a9d6dae0c741a955fcb7`
-- `raw-identify` SHA-256: `c1219c228e5881e47f25542f4b60f99a33275232582f03a49f5859ba6620ae7c`
+- `dcraw_emu` SHA-256: `851972b9def41ac2295137f412fe78de5cca451407017961274319a923da8c8c`
+- `raw-identify` SHA-256: `24a686d0884809c8075ca336d779dca8d90e1ba821141cc9483b707732787b70`
 - Both are arm64 Mach-O executables whose dynamic dependencies are only
   `/usr/lib/libz.1.dylib`, `/usr/lib/libSystem.B.dylib`, and
   `/usr/lib/libc++.1.dylib`.
-- `raw-identify examples/Raw/RAW_NIKON_D70.NEF` identified a Nikon D70 image.
-- `dcraw_emu -h -w` decoded that image to a valid 1007x1519 Netpbm pixmap.
+- Both target macOS 12.0 (`otool -l`, `minos`).
+- `raw-identify` and `dcraw_emu -T -o 1 -j -q 0 -w` gave the same output as the
+  0.22.2 tools on all 67 files in `examples/Raw` with a RAW extension.

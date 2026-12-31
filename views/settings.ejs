@@ -56,6 +56,30 @@ const loggingSection = {
   title: "Logging",
   advanced: true,
 }
+// One Default, Yes and No radio group per row of ExperimentalFeatures.ts.
+// Default leaves the setting unset; its icon is the default's, greyed, and
+// every row's default is off while the feature is experimental.
+const experimentalSection = {
+  id: "section-experimental",
+  icon: "sparkles",
+  title: "Experimental features",
+  advanced: true,
+}
+const experimentalChoices = [
+  {
+    value: "default",
+    icon: "thumbs-down desat",
+    lead: "Default,",
+    rest: "off for now; turns on automatically once this feature graduates from PhotoStructure Labs.",
+  },
+  { value: "true", icon: "thumbs-up", lead: "Yes,", rest: "turn it on." },
+  {
+    value: "false",
+    icon: "thumbs-down",
+    lead: "No thanks,",
+    rest: "always keep it off.",
+  },
+]
 const licenseSection = {
   id: "section10",
   icon: "scales",
@@ -80,10 +104,11 @@ const settingsSections = selectingLibrary ? [librarySection, libraryNameSection]
   previewSection,
   updatesSection,
   loggingSection,
+  experimentalSection,
   licenseSection,
 ]
 const advancedSections = settingsSections.filter(section => section.advanced)
-// "Deduplication, preview sizes, updates, and logging"
+// "Deduplication, preview sizes, updates, logging, and experimental features"
 const advancedTitles = advancedSections.map((section, i) =>
   i === 0 ? section.title : section.title.toLowerCase()
 )
@@ -297,9 +322,9 @@ let activationOffered = false
               <% } else { %>
               <p>
                 PhotoStructure
-                <span class="plus">PLUS</span> keeps your photos safe by
-                validating and organizing them automatically, and helps fund
-                future development.
+                <span class="plus">PLUS</span> can automatically copy your
+                photos into folders you choose and helps fund future
+                development.
               </p>
               <p>
                 <b
@@ -1543,6 +1568,60 @@ let activationOffered = false
 
               <div class="buttons card-nav">
                 <a class="back btn-small" href="#section6" rel="prev">Back</a>
+                <a
+                  class="next btn-small"
+                  href="#<%= experimentalSection.id %>"
+                  rel="next"
+                  >Next</a
+                >
+              </div>
+            </div>
+
+            <div
+              id="<%= experimentalSection.id %>"
+              class="section advanced hidden"
+            >
+              <h2>
+                <i class="emj med <%= experimentalSection.icon %>"></i>
+                <%= experimentalSection.title %>
+              </h2>
+
+              <p>
+                Here at PhotoStructure Labs, we're busy building the Features Of
+                Tomorrow! These features are off by default and may be enabled
+                by default in a future release. Saving your choices restarts
+                your library.
+              </p>
+
+              <% for (const feature of locals.experimentalFeatures) { %>
+              <h3 id="<%= feature.name %>-label"><%= feature.label %></h3>
+              <p><%= feature.description %></p>
+
+              <%- include('_setting-override', { settingName: feature.name,
+              override: feature.override }) %>
+              <%# The choices' labels don't name the feature, so the group does. %>
+              <div role="radiogroup" aria-labelledby="<%= feature.name %>-label">
+              <% for (const choice of experimentalChoices) { %>
+              <p>
+                <label>
+                  <input
+                    id="<%= feature.name %>-<%= choice.value %>"
+                    name="<%= feature.name %>"
+                    type="radio"
+                    value="<%= choice.value %>"
+                    <%= feature.choice === choice.value ? 'checked' : '' %>
+                    <%= feature.override != null ? 'disabled' : '' %>
+                  />
+                  <i class="emj <%= choice.icon %>"></i>
+                  <b><%= choice.lead %></b> <%= choice.rest %>
+                </label>
+              </p>
+              <% } %>
+              </div>
+              <% } %>
+
+              <div class="buttons card-nav">
+                <a class="back btn-small" href="#section9" rel="prev">Back</a>
                 <a class="next btn-small" href="#section10" rel="next">Next</a>
               </div>
             </div>
@@ -1577,7 +1656,7 @@ let activationOffered = false
                 <a
                   class="back btn-small"
                   href="#section7"
-                  data-revealed-href="#section9"
+                  data-revealed-href="#<%= experimentalSection.id %>"
                   rel="prev"
                   >Back</a
                 >
