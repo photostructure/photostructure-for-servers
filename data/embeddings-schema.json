@@ -1,0 +1,81 @@
+{
+  "info": "This is used in validating PhotoStructure library databases after repair and restore operations.",
+  "generator": "src/library/db/DbSchemaValid.ts",
+  "tableInfo": [
+    {
+      "tableName": "AssetEmbedding",
+      "columns": [
+        {
+          "name": "assetId",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": true
+        },
+        {
+          "name": "modelVersion",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": false
+        },
+        {
+          "name": "inputKey",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": false
+        },
+        {
+          "name": "embedding",
+          "type": "BLOB",
+          "notnull": false,
+          "pk": false
+        },
+        {
+          "name": "writeSeq",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": false
+        }
+      ]
+    },
+    {
+      "tableName": "EmbeddingWriteSeq",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": true
+        },
+        {
+          "name": "writeSeq",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": false
+        }
+      ]
+    },
+    {
+      "tableName": "migrations",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": true,
+          "pk": false
+        },
+        {
+          "name": "migration_time",
+          "type": "INTEGER",
+          "notnull": true,
+          "pk": false
+        }
+      ]
+    }
+  ]
+}

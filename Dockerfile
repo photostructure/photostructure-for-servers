@@ -4,8 +4,8 @@
 # <https://photostructure.com/server/photostructure-for-docker/>
 
 # https://github.com/photostructure/base-tools-debian/pkgs/container/base-tools-debian
-# base-tools-debian 27a782e. Digest, not tag: bump per PREFLIGHT-DEPS.md.
-FROM photostructure/base-tools-debian@sha256:243a928f1b3d087f7943de8d1e12747fbe976cfc2c57912436235ed446f43760 AS builder
+# base-tools-debian e3958b8. Digest, not tag: bump per PREFLIGHT-DEPS.md.
+FROM photostructure/base-tools-debian@sha256:7b4f930d6e0f4a9a1e1a058709b17568f57db90a1a75596da3d7062dca73b21c AS builder
 
 # https://docs.docker.com/engine/reference/builder/#workdir
 WORKDIR /opt/photostructure

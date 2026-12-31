@@ -1,0 +1,4 @@
+-- JS migration: see Migrations.keyword_filing_as_released in src/library/db/Migrations.ts
+-- Marks a library that existed before promoteHierarchicalKeywordsToRootTags with a
+-- completed keywordFilingAsReleased Operation row, so it keeps filing hierarchical
+-- keywords as released. A new library records nothing.
